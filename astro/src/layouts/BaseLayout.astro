@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
@@ -35,13 +36,48 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:alt" content={pageTitle} />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{pageTitle}</title>
+    <ClientRouter />
     <slot name="head" />
   </head>
   <body>
+    <div class="nav-progress" data-nav-progress aria-hidden="true" transition:persist="nav-progress"></div>
     <a class="skip-link" href="#main">跳到主要内容</a>
     <Header />
-    <main id="main"><slot /></main>
+    <main id="main" transition:name="page-content"><slot /></main>
     <Footer />
     <Search />
+    <script>
+      const bar = document.querySelector<HTMLElement>('[data-nav-progress]');
+      let showTimer: number | undefined;
+      let hideTimer: number | undefined;
+
+      const startProgress = () => {
+        if (!bar) return;
+        window.clearTimeout(showTimer);
+        window.clearTimeout(hideTimer);
+        bar.dataset.state = 'loading';
+        // Only reveal if fetch takes longer than 80ms to keep instant prefetched clicks distraction-free.
+        showTimer = window.setTimeout(() => {
+          if (bar.dataset.state === 'loading') bar.dataset.visible = 'true';
+        }, 80);
+      };
+
+      const finishProgress = () => {
+        if (!bar) return;
+        window.clearTimeout(showTimer);
+        if (bar.dataset.visible === 'true') {
+          bar.dataset.state = 'done';
+          hideTimer = window.setTimeout(() => {
+            delete bar.dataset.visible;
+            delete bar.dataset.state;
+          }, 260);
+        } else {
+          delete bar.dataset.state;
+        }
+      };
+
+      document.addEventListener('astro:before-preparation', startProgress);
+      document.addEventListener('astro:page-load', finishProgress);
+    </script>
   </body>
 </html>

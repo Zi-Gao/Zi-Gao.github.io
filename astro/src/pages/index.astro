@@ -1,19 +1,29 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CategoryNav from '../components/CategoryNav.astro';
 import PostCard from '../components/PostCard.astro';
-import { getPosts } from '../lib/posts';
+import { getCategoryCounts, getPosts } from '../lib/posts';
 const posts = await getPosts();
+const counts = getCategoryCounts(posts);
 ---
 <BaseLayout>
   <div class="container home-content">
-    <header class="home-heading"><h1>文章</h1><span class="post-count">共 {posts.length} 篇</span></header>
+    <header class="home-heading">
+      <h1>文章</h1>
+      <span class="post-count">共 {posts.length} 篇</span>
+    </header>
+    <CategoryNav counts={counts} />
     <div class="post-grid home-post-grid">{posts.map((post) => <PostCard post={post} />)}</div>
   </div>
   <script>
+    import { navigate } from 'astro:transitions/client';
     import { site } from '../site.config';
-    const category = new URLSearchParams(window.location.search).get('category');
-    if (category && site.categories.some((item) => item === category)) {
-      window.location.replace(`/categories/${encodeURIComponent(category)}/`);
-    }
+    document.addEventListener('astro:page-load', () => {
+      if (window.location.pathname !== '/') return;
+      const category = new URLSearchParams(window.location.search).get('category');
+      if (category && site.categories.some((item) => item === category)) {
+        navigate(`/categories/${encodeURIComponent(category)}/`, { history: 'replace' });
+      }
+    });
   </script>
 </BaseLayout>

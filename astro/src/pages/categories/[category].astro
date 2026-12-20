@@ -1,19 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
 import PostCard from '../../components/PostCard.astro';
-import { getPosts } from '../../lib/posts';
+import { getCategoryCounts, getPosts } from '../../lib/posts';
 import { site } from '../../site.config';
 
 export function getStaticPaths() {
   return site.categories.map((category) => ({ params: { category } }));
 }
-const { category } = Astro.params;
-const posts = (await getPosts()).filter((post) => post.data.category === category);
+const { category } = Astro.params as { category: (typeof site.categories)[number] };
+const allPosts = await getPosts();
+const counts = getCategoryCounts(allPosts);
+const posts = allPosts.filter((post) => post.data.category === category);
+const subtitle = site.categoryDescriptions[category];
 ---
-<BaseLayout title={category}>
+<BaseLayout title={category} description={subtitle}>
   <div class="container home-content">
-    <a class="back-link" href="/">← 回到首页</a>
-    <header class="home-heading"><h1>{category}</h1><span class="post-count">共 {posts.length} 篇文章</span></header>
+    <header class="home-heading">
+      <div>
+        <h1>{category}</h1>
+        {subtitle && <p class="home-subtitle">{subtitle}</p>}
+      </div>
+      <span class="post-count">共 {posts.length} 篇</span>
+    </header>
+    <CategoryNav counts={counts} current={category} />
     <div class="post-grid home-post-grid">{posts.map((post) => <PostCard post={post} />)}</div>
     {posts.length === 0 && <p class="empty-state">这个分类还没有文章。</p>}
   </div>

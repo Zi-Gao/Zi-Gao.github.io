@@ -6,8 +6,9 @@ const links = [
   { href: '/', label: '首页' },
   { href: '/archive/', label: '时间归档' },
 ];
+const isActive = (href: string) => (href === '/' ? path === '/' || path.startsWith('/categories/') : path.startsWith(href));
 ---
-<header class="site-header">
+<header class="site-header" transition:name="site-header" transition:animate="none">
   <div class="header-inner container">
     <a class="wordmark" href="/" aria-label={`${site.title}，回到首页`}>
       <span>{site.title}</span>
@@ -15,31 +16,62 @@ const links = [
     </a>
     <div class="header-right">
       <nav class="desktop-nav" aria-label="主导航">
-        {links.map(({ href, label }) => <a href={href} class:list={{ active: href === '/' ? path === '/' : path.startsWith(href) }} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>{label}</a>)}
+        {links.map(({ href, label }) => (
+          <a href={href} class:list={{ active: isActive(href) }} aria-current={isActive(href) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
       </nav>
-      <button class="search-trigger" data-search-open aria-label="搜索文章"><Icon name="search" size={18} /></button>
-      <button class="icon-button mobile-menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="mobile-nav"><Icon name="menu" /></button>
+      <button class="search-trigger" data-search-open type="button" aria-label="搜索文章（快捷键 Command+K 或 Ctrl+K）">
+        <Icon name="search" size={15} />
+        <span class="search-shortcut" data-search-shortcut aria-hidden="true">⌘K</span>
+      </button>
+      <button class="icon-button mobile-menu-toggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="mobile-nav">
+        <Icon name="menu" size={18} />
+      </button>
     </div>
   </div>
   <nav id="mobile-nav" class="mobile-nav container" aria-label="移动导航" hidden>
-    {links.map(({ href, label }) => <a href={href} aria-current={(href === '/' ? path === '/' : path.startsWith(href)) ? 'page' : undefined}>{label}<Icon name="arrow-up" size={16} /></a>)}
+    {links.map(({ href, label }) => (
+      <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
+        {label}
+        <Icon name="arrow-up" size={15} />
+      </a>
+    ))}
   </nav>
 </header>
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>('.mobile-menu-toggle');
-  const menu = document.getElementById('mobile-nav');
-  toggle?.addEventListener('click', () => {
+  const isApplePlatform = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+
+  const syncShortcut = () => {
+    const shortcut = document.querySelector<HTMLElement>('[data-search-shortcut]');
+    if (shortcut && !isApplePlatform) shortcut.textContent = 'Ctrl K';
+  };
+
+  const closeMobileMenu = (restoreFocus = false) => {
+    const toggle = document.querySelector<HTMLButtonElement>('.mobile-menu-toggle');
+    const menu = document.getElementById('mobile-nav');
+    if (!menu || menu.hidden) return;
+    menu.hidden = true;
+    toggle?.setAttribute('aria-expanded', 'false');
+    toggle?.setAttribute('aria-label', '打开导航');
+    if (restoreFocus) toggle?.focus();
+  };
+
+  document.addEventListener('click', (event) => {
+    const toggle = (event.target as Element | null)?.closest<HTMLButtonElement>('.mobile-menu-toggle');
+    if (!toggle) return;
+    const menu = document.getElementById('mobile-nav');
     const expanded = toggle.getAttribute('aria-expanded') === 'true';
     toggle.setAttribute('aria-expanded', String(!expanded));
     toggle.setAttribute('aria-label', expanded ? '打开导航' : '关闭导航');
     if (menu) menu.hidden = expanded;
   });
+
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menu && !menu.hidden) {
-      menu.hidden = true;
-      toggle?.setAttribute('aria-expanded', 'false');
-      toggle?.setAttribute('aria-label', '打开导航');
-      toggle?.focus();
-    }
+    if (event.key === 'Escape') closeMobileMenu(true);
   });
+
+  document.addEventListener('astro:before-preparation', () => closeMobileMenu(false));
+  document.addEventListener('astro:page-load', syncShortcut);
 </script>

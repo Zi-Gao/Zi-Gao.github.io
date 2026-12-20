@@ -4,7 +4,7 @@ const languageNames = {
   ts: 'TypeScript', typescript: 'TypeScript',
   py: 'Python', python: 'Python',
   sh: 'Shell', bash: 'Bash', shell: 'Shell',
-  plaintext: '纯文本', text: '纯文本', txt: '纯文本',
+  plaintext: 'text', text: 'text', txt: 'text',
 };
 
 function languageName(language = 'text') {

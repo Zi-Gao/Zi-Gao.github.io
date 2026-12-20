@@ -1,0 +1,14 @@
+---
+import { site } from '../site.config';
+
+interface Props { counts: Record<string, number>; current?: (typeof site.categories)[number]; }
+const { counts, current } = Astro.props;
+---
+<nav class="category-nav" aria-label="文章分类">
+  <a href="/" aria-current={current ? undefined : 'page'}>全部 <span>{counts['全部']}</span></a>
+  {site.categories.map((category) => (
+    <a href={`/categories/${encodeURIComponent(category)}/`} aria-current={current === category ? 'page' : undefined}>
+      {category} <span>{counts[category]}</span>
+    </a>
+  ))}
+</nav>

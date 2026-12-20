@@ -1,7 +1,10 @@
 ---
 import { site } from '../site.config';
 ---
-<footer class="site-footer container">
-  <p>© {new Date().getFullYear()} {site.author}</p>
-  <a href="/rss.xml" aria-label="RSS 订阅">RSS</a>
+<footer class="site-footer container" transition:name="site-footer" transition:animate="none">
+  <p>© {new Date().getFullYear()} {site.author} · {site.title}</p>
+  <div class="footer-links">
+    <a href="/archive/">时间归档</a>
+    <a href="/rss.xml" data-astro-reload aria-label="RSS 订阅">RSS</a>
+  </div>
 </footer>

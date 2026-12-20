@@ -14,6 +14,7 @@ export default defineConfig({
   site: process.env.SITE_URL || env.SITE_URL || 'https://www.zigao.ac',
   output: 'static',
   trailingSlash: 'always',
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [sitemap()],
   markdown: {
     processor: unified({

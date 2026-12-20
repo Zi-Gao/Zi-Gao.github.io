@@ -4,7 +4,36 @@ import Icon from '../components/Icon.astro';
 import { getPosts, postUrl, formatDate } from '../lib/posts';
 const posts = await getPosts({ pinnedFirst: false });
 const years = [...new Set(posts.map((post) => post.data.date.getUTCFullYear()))];
+const span = years.length > 1 ? `${years[years.length - 1]} — ${years[0]}` : String(years[0] || '');
 ---
 <BaseLayout title="文章归档">
-  <div class="container page-content"><header class="page-heading"><h1>时间归档</h1><p>{posts.length} 篇文章</p></header><div class="archive">{years.map((year) => <section class="archive-year"><div class="archive-year-label"><h2>{year}</h2><span>{posts.filter((post) => post.data.date.getUTCFullYear() === year).length} 篇文章</span></div><div class="archive-posts">{posts.filter((post) => post.data.date.getUTCFullYear() === year).map((post) => <a class="archive-row" href={postUrl(post)}><time datetime={post.data.date.toISOString()}>{formatDate(post.data.date).slice(5)}</time><h3>{post.data.title}</h3><span class="archive-category">{post.data.category}</span><Icon name="arrow-up" size={18} /></a>)}</div></section>)}</div></div>
+  <div class="container page-content">
+    <header class="page-heading">
+      <h1>时间归档</h1>
+      <p>{posts.length} 篇文章{span ? ` · ${span}` : ''}</p>
+    </header>
+    <div class="archive">
+      {years.map((year) => {
+        const yearPosts = posts.filter((post) => post.data.date.getUTCFullYear() === year);
+        return (
+          <section class="archive-year">
+            <div class="archive-year-label">
+              <h2>{year}</h2>
+              <span>{yearPosts.length} 篇</span>
+            </div>
+            <div class="archive-posts">
+              {yearPosts.map((post) => (
+                <a class="archive-row" href={postUrl(post)}>
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date).slice(5)}</time>
+                  <h3>{post.data.title}</h3>
+                  <span class="archive-category">{post.data.category}</span>
+                  <Icon name="arrow-up" size={15} />
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </div>
 </BaseLayout>
